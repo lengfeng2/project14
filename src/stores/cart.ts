@@ -6,6 +6,20 @@ import { cartApi } from '@/api'
 export const useCartStore = defineStore('cart', () => {
   const items = ref<CartItem[]>([])
 
+  const initCartItems = () => {
+    const savedCart = localStorage.getItem('cart')
+    if (savedCart) {
+      try {
+        items.value = JSON.parse(savedCart)
+      } catch (e) {
+        console.error('Failed to parse cart from localStorage:', e)
+        items.value = []
+      }
+    }
+  }
+
+  initCartItems()
+
   const totalCount = computed(() => {
     return items.value.reduce((sum, item) => sum + item.quantity, 0)
   })
