@@ -2,17 +2,19 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { cityApi } from '@/api'
+import { useCityStore } from '@/stores/city'
 import type { City } from '@/types'
 import NavBar from '@/components/common/NavBar.vue'
 import Loading from '@/components/common/Loading.vue'
 
 const router = useRouter()
+const cityStore = useCityStore()
 
 const hotCities = ref<City[]>([])
 const allCities = ref<City[]>([])
 const searchKeyword = ref('')
 const loading = ref(false)
-const currentCity = ref<City>({ id: 1, name: '北京', pinyin: 'beijing', hot: true })
+const currentCity = computed(() => cityStore.currentCity)
 
 const filteredCities = computed(() => {
   if (!searchKeyword.value) return allCities.value
@@ -39,8 +41,7 @@ const citiesByLetter = computed(() => {
 })
 
 const selectCity = (city: City) => {
-  currentCity.value = city
-  localStorage.setItem('currentCity', JSON.stringify(city))
+  cityStore.setCity(city)
   router.back()
 }
 

@@ -46,6 +46,23 @@ const getProductCount = (productId: number) => {
     .reduce((sum, item) => sum + item.quantity, 0)
 }
 
+const getProductCountByCategory = (category: ProductCategory) => {
+  return category.products.reduce((sum, product) => sum + getProductCount(product.id), 0)
+}
+
+const updateProductQuantity = (product: Product, delta: number) => {
+  const existingItems = cartItems.value.filter(item => item.productId === product.id)
+  if (existingItems.length > 0) {
+    const item = existingItems[0]
+    const newQuantity = item.quantity + delta
+    if (newQuantity <= 0) {
+      cartStore.removeItem(item.id)
+    } else {
+      cartStore.updateQuantity(item.id, newQuantity)
+    }
+  }
+}
+
 const openSpecModal = (product: Product) => {
   if (!product.hasSpec) {
     addToCart(product, {}, 1)
@@ -374,25 +391,6 @@ watch(
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-function getProductCountByCategory(category: ProductCategory) {
-  return category.products.reduce((sum, product) => sum + getProductCount(product.id), 0)
-}
-
-function updateProductQuantity(product: Product, delta: number) {
-  const existingItems = cartItems.value.filter(item => item.productId === product.id)
-  if (existingItems.length > 0) {
-    const item = existingItems[0]
-    const newQuantity = item.quantity + delta
-    if (newQuantity <= 0) {
-      cartStore.removeItem(item.id)
-    } else {
-      cartStore.updateQuantity(item.id, newQuantity)
-    }
-  }
-}
-</script>
 
 <style scoped>
 .shop-page {

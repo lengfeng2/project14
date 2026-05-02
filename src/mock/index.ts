@@ -284,19 +284,37 @@ export const mockApi = {
       return newOrder
     },
 
-    payOrder: async (_orderId: number): Promise<boolean> => {
+    payOrder: async (orderId: number): Promise<boolean> => {
       await delay(500)
-      return true
+      const order = mockOrders.find(o => o.id === orderId)
+      if (order) {
+        order.status = 'paid'
+        order.statusText = '待接单'
+        return true
+      }
+      return false
     },
 
-    cancelOrder: async (_orderId: number): Promise<boolean> => {
+    cancelOrder: async (orderId: number): Promise<boolean> => {
       await delay(300)
-      return true
+      const order = mockOrders.find(o => o.id === orderId)
+      if (order) {
+        order.status = 'cancelled'
+        order.statusText = '已取消'
+        return true
+      }
+      return false
     },
 
-    confirmOrder: async (_orderId: number): Promise<boolean> => {
+    confirmOrder: async (orderId: number): Promise<boolean> => {
       await delay(300)
-      return true
+      const order = mockOrders.find(o => o.id === orderId)
+      if (order) {
+        order.status = 'completed'
+        order.statusText = '已完成'
+        return true
+      }
+      return false
     }
   },
 

@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { categoryApi, shopApi, cityApi } from '@/api'
+import { useCityStore } from '@/stores/city'
 import type { Category, Shop, City } from '@/types'
 import Loading from '@/components/common/Loading.vue'
 import Empty from '@/components/common/Empty.vue'
 import ShopCard from '@/components/common/ShopCard.vue'
 
 const router = useRouter()
+const cityStore = useCityStore()
 
 const categories = ref<Category[]>([])
 const shops = ref<Shop[]>([])
 const hotCities = ref<City[]>([])
-const currentCity = ref<City>({ id: 1, name: '北京', pinyin: 'beijing', hot: true })
+const currentCity = computed(() => cityStore.currentCity)
 const loading = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(true)
@@ -97,6 +99,16 @@ const loadMore = () => {
     fetchShops()
   }
 }
+
+watch(
+  () => currentCity.value.id,
+  () => {
+    page.value = 1
+    shops.value = []
+    selectedCategory.value = null
+    fetchShops()
+  }
+)
 
 onMounted(() => {
   fetchCategories()

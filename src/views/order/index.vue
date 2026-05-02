@@ -2,12 +2,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { orderApi } from '@/api'
-import type { Order, OrderStatus } from '@/types'
+import { useCartStore } from '@/stores/cart'
+import type { Order, OrderStatus, OrderItem } from '@/types'
 import NavBar from '@/components/common/NavBar.vue'
 import Loading from '@/components/common/Loading.vue'
 import Empty from '@/components/common/Empty.vue'
 
 const router = useRouter()
+const cartStore = useCartStore()
 
 const orders = ref<Order[]>([])
 const loading = ref(false)
@@ -50,8 +52,23 @@ const goToOrderDetail = (orderId: number) => {
   router.push(`/order/${orderId}`)
 }
 
-const goToShop = (shopId: number) => {
-  router.push(`/shop/${shopId}`)
+const goToShop = async (order: Order) => {
+  cartStore.clearShopCart(order.shopId)
+  
+  for (const item of order.items) {
+    await cartStore.addItem({
+      productId: item.productId,
+      productName: item.productName,
+      productImage: item.productImage,
+      price: item.price,
+      quantity: item.quantity,
+      specs: item.specs,
+      shopId: order.shopId,
+      shopName: order.shopName
+    })
+  }
+  
+  router.push(`/shop/${order.shopId}`)
 }
 
 const cancelOrder = async (order: Order) => {
@@ -195,7 +212,7 @@ onMounted(() => {
               <button
                 v-if="order.status === 'completed'"
                 class="btn-secondary"
-                @click="goToShop(order.shopId)"
+                @click="goToShop(order)"
               >
                 再来一单
               </button>

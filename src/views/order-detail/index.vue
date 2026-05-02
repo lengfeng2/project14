@@ -2,12 +2,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { orderApi } from '@/api'
-import type { Order } from '@/types'
+import { useCartStore } from '@/stores/cart'
+import type { Order, OrderItem } from '@/types'
 import NavBar from '@/components/common/NavBar.vue'
 import Loading from '@/components/common/Loading.vue'
 
 const route = useRoute()
 const router = useRouter()
+const cartStore = useCartStore()
 
 const orderId = computed(() => Number(route.params.id))
 const order = ref<Order | null>(null)
@@ -16,8 +18,25 @@ const cancelling = ref(false)
 const paying = ref(false)
 const confirming = ref(false)
 
-const goToShop = (shopId: number) => {
-  router.push(`/shop/${shopId}`)
+const goToShop = async () => {
+  if (!order.value) return
+  
+  cartStore.clearShopCart(order.value.shopId)
+  
+  for (const item of order.value.items) {
+    await cartStore.addItem({
+      productId: item.productId,
+      productName: item.productName,
+      productImage: item.productImage,
+      price: item.price,
+      quantity: item.quantity,
+      specs: item.specs,
+      shopId: order.value.shopId,
+      shopName: order.value.shopName
+    })
+  }
+  
+  router.push(`/shop/${order.value.shopId}`)
 }
 
 const cancelOrder = async () => {
@@ -129,7 +148,7 @@ onMounted(async () => {
       </div>
 
       <div class="shop-section">
-        <div class="shop-header" @click="goToShop(order.shopId)">
+        <div class="shop-header" @click="goToShop">
           <img :src="order.shopLogo" :alt="order.shopName" class="shop-logo" />
           <span class="shop-name">{{ order.shopName }}</span>
           <span class="shop-arrow">›</span>
@@ -216,7 +235,7 @@ onMounted(async () => {
         <button
           v-if="order.status === 'completed'"
           class="btn-secondary"
-          @click="goToShop(order.shopId)"
+          @click="goToShop"
         >
           再来一单
         </button>
